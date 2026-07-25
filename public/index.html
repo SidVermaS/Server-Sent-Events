@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ChatGPT</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header><h1>ChatGPT</h1></header>
+    <main id="log"><div id="thread"></div></main>
+    <form id="composer">
+      <input id="q" value="write a birthday message for my best friend" />
+      <button id="send">Send</button>
+    </form>
+    <script>
+      const log = document.getElementById("log");
+      const thread = document.getElementById("thread");
+      const q = document.getElementById("q");
+      const send = document.getElementById("send");
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        node.className = className;
+        node.textContent = text || "";
+        return node;
+      }
+
+      document.getElementById("composer").onsubmit = (event) => {
+        event.preventDefault();
+
+        const bot = el("div", "msg bot");
+        const dots = el("span", "dots", "•••");
+        const caret = el("span", "caret");
+
+        thread.appendChild(el("div", "msg user", q.value));
+        thread.appendChild(bot);
+        bot.appendChild(dots);
+        send.disabled = true;
+
+        const es = new EventSource("/chat?q=" + encodeURIComponent(q.value));
+
+        es.onmessage = (event) => {
+          if (dots.isConnected) dots.replaceWith(caret);
+          bot.insertBefore(el("span", "tok", event.data), caret);
+          log.scrollTop = log.scrollHeight;
+        };
+
+        // Without close(), EventSource reconnects the moment the
+        // server ends the response and re-streams it forever.
+        es.addEventListener("done", () => {
+          es.close();
+          caret.remove();
+          send.disabled = false;
+        });
+      };
+    </script>
+  </body>
+</html>

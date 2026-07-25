@@ -1,0 +1,9 @@
+node_modules
+npm-debug.log
+.git
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+pnpm-debug.log
+dist
+build
